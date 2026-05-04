@@ -1,0 +1,214 @@
+@* ── Views/Account/Register.cshtml ──────────────────────────── *@
+@model TaskManagementSystem.Models.RegisterViewModel
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Create Account - TaskManager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #0c1829;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+            body::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background-image: radial-gradient(circle at 20% 30%, rgba(24,95,165,.25) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(55,138,221,.15) 0%, transparent 45%);
+            }
+
+        .register-card {
+            background: rgba(255,255,255,.97);
+            border-radius: 20px;
+            padding: 38px 44px;
+            width: 100%;
+            max-width: 430px;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 24px 64px rgba(0,0,0,.35);
+        }
+
+        .brand-row {
+            display: flex;
+            justify-content:center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: #185FA5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1rem;
+            box-shadow: 0 4px 14px rgba(24,95,165,.45);
+        }
+
+        .brand-name {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #1a1d2e;
+            letter-spacing: -.4px;
+        }
+
+        h2 {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #1a1d2e;
+            margin-bottom: 4px;
+            letter-spacing: -.4px;
+        }
+
+        .sub {
+            color: #7b82a0;
+            font-size: .84rem;
+            margin-bottom: 22px;
+        }
+
+        label {
+            font-size: .72rem;
+            font-weight: 700;
+            color: #7b82a0;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .form-control {
+            border-radius: 9px !important;
+            border: 1px solid #e4e7ef !important;
+            font-size: .875rem !important;
+            padding: 10px 13px !important;
+            font-family: inherit !important;
+            transition: border-color .18s,box-shadow .18s !important;
+        }
+
+            .form-control:focus {
+                border-color: #185FA5 !important;
+                box-shadow: 0 0 0 3px rgba(24,95,165,.13) !important;
+                outline: none !important;
+            }
+
+        .btn-register {
+            width: 100%;
+            padding: 11px;
+            border-radius: 9px;
+            background: #185FA5;
+            color: #fff;
+            border: none;
+            font-family: inherit;
+            font-size: .9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .18s;
+            box-shadow: 0 4px 14px rgba(24,95,165,.35);
+        }
+
+            .btn-register:hover {
+                background: #0c447c;
+                box-shadow: 0 6px 20px rgba(24,95,165,.45);
+                transform: translateY(-1px);
+            }
+
+        .divider {
+            border: none;
+            border-top: 1px solid #e4e7ef;
+            margin: 20px 0;
+        }
+
+        .footer-link {
+            text-align: center;
+            font-size: .84rem;
+            color: #7b82a0;
+        }
+
+            .footer-link a {
+                color: #185FA5;
+                font-weight: 700;
+                text-decoration: none;
+            }
+
+                .footer-link a:hover {
+                    text-decoration: underline;
+                }
+
+        .mb-field {
+            margin-bottom: 14px;
+        }
+
+        .alert-danger {
+            border-radius: 9px !important;
+            font-size: .83rem !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-card">
+        <div class="brand-row">
+            <div class="brand-icon"><i class="bi bi-kanban-fill"></i></div>
+            <span class="brand-name">TaskManager</span>
+        </div>
+        <h2>Create your account</h2>
+        <p class="sub">Join TaskManager and start managing work</p>
+
+        @using (Html.BeginForm("Register", "Account", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+            <div class="mb-field">
+                <label>Full Name</label>
+                @Html.TextBoxFor(m => m.FullName, new { @class = "form-control", placeholder = "John Smith" })
+                @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "text-danger", style = "font-size:.75rem" })
+            </div>
+            <div class="mb-field">
+                <label>Email Address</label>
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "you@example.com" })
+                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger", style = "font-size:.75rem" })
+            </div>
+            <div class="mb-field">
+                <label>Password</label>
+                @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "Min 6 characters" })
+                @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger", style = "font-size:.75rem" })
+            </div>
+            <div style="margin-bottom:22px">
+                <label>Confirm Password</label>
+                @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-control", placeholder = "Repeat password" })
+                @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "text-danger", style = "font-size:.75rem" })
+            </div>
+            <button type="submit" class="btn-register">
+                <i class="bi bi-person-plus me-2"></i>Create Account
+            </button>
+        }
+        <hr class="divider" />
+        <p class="footer-link">
+            Already have an account? <a href="@Url.Action("Login","Account")">Sign in</a>
+        </p>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

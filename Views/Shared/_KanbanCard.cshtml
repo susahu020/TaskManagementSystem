@@ -1,0 +1,64 @@
+﻿@* ── Views/Shared/_KanbanCard.cshtml ────────────────────────── *@
+@model TaskManagementSystem.Models.TaskItem
+@{
+    bool overdue = Model.DueDate.HasValue && Model.DueDate < DateTime.Now && Model.Status != "Done";
+    string priClass = "pri-" + Model.Priority;
+    string priColor = Model.Priority == "High" ? "var(--danger)" :
+                      Model.Priority == "Medium" ? "var(--warning)" : "var(--success)";
+    string priBg = Model.Priority == "High" ? "var(--danger-soft)" :
+                      Model.Priority == "Medium" ? "var(--warning-soft)" : "var(--success-soft)";
+    string priText = Model.Priority == "High" ? "var(--danger)" :
+                      Model.Priority == "Medium" ? "var(--warning)" : "#166534";
+    string assignee = Model.AssignedUser?.FullName;
+    string firstName = !string.IsNullOrEmpty(assignee) ? assignee.Split(' ')[0] : null;
+    string initials = !string.IsNullOrEmpty(assignee)
+        ? (assignee.Split(' ').Length >= 2
+            ? ("" + assignee.Split(' ')[0][0] + assignee.Split(' ')[1][0]).ToUpper()
+            : assignee.Substring(0, 1).ToUpper())
+        : "?";
+}
+
+<div class="k-card @priClass @(overdue ? "is-overdue" : "")" data-task-id="@Model.TaskId">
+
+    @* Priority strip at top of card *@
+    <div class="k-card-strip" style="background:@priColor"></div>
+
+    @* Title — FIX: text-decoration:none removes the underline *@
+    <a href="@Url.Action("Details","Task",new{id=Model.TaskId})" class="k-title">
+        @Model.Title
+    </a>
+
+    @* Description *@
+    @if (!string.IsNullOrEmpty(Model.Description))
+    {
+        <div class="k-desc">@Model.Description</div>
+    }
+
+    @* Footer *@
+    <div class="k-foot">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+
+            @* Priority badge *@
+            <span class="k-pri-pill" style="background:@priBg;color:@priText">
+                @Model.Priority
+            </span>
+
+            @* Due date *@
+            @if (Model.DueDate.HasValue)
+            {
+                <span class="k-due @(overdue ? "late" : "")">
+                    <i class="bi bi-calendar2"></i>
+                    @Model.DueDate.Value.ToString("MMM dd")
+                    @if (overdue)
+                    {<text> ⚠</text>}
+                </span>
+            }
+        </div>
+
+        @* Assignee avatar *@
+        @if (firstName != null)
+        {
+            <div class="k-avatar" title="@assignee">@initials</div>
+        }
+    </div>
+</div>

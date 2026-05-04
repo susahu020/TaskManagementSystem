@@ -1,0 +1,387 @@
+﻿@*@model IEnumerable<TaskManagementSystem.Models.ActivityLog>
+@{
+    ViewBag.Title = "Activity Log";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+    string filterUser = ViewBag.FilterUser ?? "";
+    string filterAction = ViewBag.FilterAction ?? "";
+}*@
+@*@model IEnumerable<TaskManagementSystem.Models.ActivityLog>
+@{
+    ViewBag.Title = "Activity Log";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+    string filterUser = ViewBag.FilterUser ?? "";
+    string filterAction = ViewBag.FilterAction ?? "";
+}*@
+
+@*<style>
+    .log-toolbar {
+        background: var(--bg-card);
+        border: 0.5px solid var(--border-light);
+        border-radius: var(--radius-lg);
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+        box-shadow: var(--shadow-sm);
+        flex-wrap: wrap;
+    }
+
+    .log-search {
+        flex: 1;
+        min-width: 200px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--bg-page);
+        border: 1px solid var(--border-light);
+        border-radius: var(--radius-sm);
+        padding: 8px 12px;
+    }
+
+        .log-search svg {
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .log-search input {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 13px;
+            color: var(--text-primary);
+            width: 100%;
+            font-family: 'Inter', sans-serif;
+        }
+
+    .log-filter-select {
+        padding: 8px 12px;
+        border: 1px solid var(--border-light);
+        border-radius: var(--radius-sm);
+        background: var(--bg-page);
+        font-size: 13px;
+        color: var(--text-secondary);
+        outline: none;
+        font-family: 'Inter', sans-serif;
+        cursor: pointer;
+    }
+
+        .log-filter-select:focus {
+            border-color: var(--accent-primary);
+        }
+
+    .log-count {
+        margin-left: auto;
+        font-size: 12px;
+        color: var(--text-muted);
+        white-space: nowrap;
+    }
+
+    /* TABLE */
+    .log-table-wrap {
+        background: var(--bg-card);
+        border: 0.5px solid var(--border-light);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .log-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .log-table thead th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--text-muted);
+            background: var(--bg-page);
+            border-bottom: 0.5px solid var(--border-light);
+            white-space: nowrap;
+        }
+
+        .log-table tbody tr {
+            border-bottom: 0.5px solid var(--border-light);
+            transition: background 0.12s;
+        }
+
+            .log-table tbody tr:last-child {
+                border-bottom: none;
+            }
+
+            .log-table tbody tr:hover {
+                background: var(--bg-page);
+            }
+
+        .log-table td {
+            padding: 12px 16px;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+    .log-user {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .log-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent-primary), var(--accent-cyan));
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .log-username {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .log-role {
+        font-size: 11px;
+        color: var(--text-muted);
+    }
+
+    .action-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .chip-moved {
+        background: #E6F1FB;
+        color: #185FA5;
+    }
+
+    .chip-created {
+        background: #E6FAF4;
+        color: #0F6E56;
+    }
+
+    .chip-login {
+        background: #F0F4F9;
+        color: #4A6080;
+    }
+
+    .chip-deleted {
+        background: #FEE8EC;
+        color: #A32D2D;
+    }
+
+    .chip-updated {
+        background: #FEF3E2;
+        color: #C97D10;
+    }
+
+    .status-arrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 12px;
+        color: var(--text-secondary);
+    }
+
+        .status-arrow .from {
+            color: var(--text-muted);
+        }
+
+        .status-arrow .to {
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+    /* PAGINATION */
+    .pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 20px;
+        border-top: 0.5px solid var(--border-light);
+        background: var(--bg-card);
+        border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .page-info {
+        font-size: 12px;
+        color: var(--text-muted);
+    }
+
+    .page-btns {
+        display: flex;
+        gap: 4px;
+    }
+
+    .page-btn {
+        min-width: 32px;
+        height: 32px;
+        padding: 0 8px;
+        border-radius: var(--radius-sm);
+        border: 0.5px solid var(--border-light);
+        background: transparent;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: all 0.12s;
+    }
+
+        .page-btn:hover {
+            background: var(--bg-page);
+            color: var(--text-primary);
+        }
+
+        .page-btn.active {
+            background: var(--accent-primary);
+            color: #fff;
+            border-color: var(--accent-primary);
+        }
+
+        .page-btn:disabled, .page-btn.disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+</style>*@
+
+@*<form method="get" action="@Url.Action("ActivityLog", "Dashboard")">
+    <div class="log-toolbar">
+        <div class="log-search">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+            <input name="filterUser" value="@filterUser" placeholder="Search by user name…" />
+        </div>
+        <select name="filterAction" class="log-filter-select" onchange="this.form.submit()">
+            <option value="">All actions</option>
+            <option value="Moved" @(filterAction == "Moved" ? "selected" : "")>Moved</option>
+            <option value="Created" @(filterAction == "Created" ? "selected" : "")>Created</option>
+            <option value="signed in" @(filterAction == "signed in" ? "selected" : "")>Signed in</option>
+            <option value="Deleted" @(filterAction == "Deleted" ? "selected" : "")>Deleted</option>
+        </select>
+        <button type="submit" class="btn-primary" style="padding:8px 16px;">Filter</button>
+        @if (!string.IsNullOrEmpty(filterUser) || !string.IsNullOrEmpty(filterAction))
+        {
+            <a href="@Url.Action("ActivityLog", "Dashboard")" class="btn-secondary">Clear</a>
+        }
+        <span class="log-count">@ViewBag.TotalCount entries</span>
+    </div>
+</form>*@
+
+<!--<div class="log-table-wrap">-->
+    @*<table class="log-table">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Action</th>
+                <th>Task</th>
+                <th>Status Change</th>
+                <th>Date & Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var log in Model)
+                {
+                    string initial = !string.IsNullOrEmpty(log.UserName) ? log.UserName.Substring(0, 1).ToUpper() : "?";
+                    string chipClass = "chip-login";
+                    string actionLabel = log.Action ?? "Action";
+                    if (log.Action != null)
+                    {
+                        if (log.Action.Contains("Moved")) chipClass = "chip-moved";
+                        else if (log.Action.Contains("Created") || log.Action.Contains("signed up")) chipClass = "chip-created";
+                        else if (log.Action.Contains("Deleted")) chipClass = "chip-deleted";
+                        else if (log.Action.Contains("Updated") || log.Action.Contains("edited")) chipClass = "chip-updated";
+                    }
+                    <tr>
+                        <td>
+                            <div class="log-user">
+                                <div class="log-avatar">@initial</div>
+                                <div>
+                                    <div class="log-username">@log.UserName</div>
+                                    <div class="log-role">@(log.User?.Role ?? "")</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="action-chip @chipClass">@actionLabel</span>
+                        </td>
+                        <td style="color:var(--text-primary);font-weight:500;">
+                            @(string.IsNullOrEmpty(log.TaskTitle) ? "—" : log.TaskTitle)
+                        </td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(log.OldStatus) && !string.IsNullOrEmpty(log.NewStatus))
+                            {
+                                <div class="status-arrow">
+                                    <span class="from">@log.OldStatus</span>
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
+                                    <span class="to">@log.NewStatus</span>
+                                </div>
+                            }
+                            else if (!string.IsNullOrEmpty(log.NewStatus))
+                            {
+                                <span class="badge badge-inprogress">@log.NewStatus</span>
+                            }
+                            else
+                            { <span style="color:var(--text-muted);">—</span>}
+                        </td>
+                        <td style="color:var(--text-muted);white-space:nowrap;">@log.Timestamp.ToString("MMM dd yyyy, HH:mm")</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5" style="text-align:center;padding:48px;color:var(--text-muted);">
+                        <div style="font-size:32px;margin-bottom:10px;">📋</div>
+                        No activity logs found.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>*@
+
+    <!--<!-- PAGINATION -->-->
+    <!--@*<div class="pagination">
+        <div class="page-info">
+            Page @currentPage of @totalPages
+        </div>
+        <div class="page-btns">
+            <a href="?page=1&filterUser=@filterUser&filterAction=@filterAction" class="page-btn @(currentPage == 1 ? "disabled" : "")">«</a>
+            <a href="?page=@(currentPage - 1)&filterUser=@filterUser&filterAction=@filterAction" class="page-btn @(currentPage == 1 ? "disabled" : "")">‹</a>
+            @{
+                int start = Math.Max(1, currentPage - 2);
+                int end = Math.Min(totalPages, currentPage + 2);
+            }
+            @for (int p = start; p <= end; p++)
+            {
+                <a href="?page=@p&filterUser=@filterUser&filterAction=@filterAction"
+                   class="page-btn @(p == currentPage ? "active" : "")">@p</a>
+            }
+            <a href="?page=@(currentPage + 1)&filterUser=@filterUser&filterAction=@filterAction" class="page-btn @(currentPage == totalPages ? "disabled" : "")">›</a>
+            <a href="?page=@totalPages&filterUser=@filterUser&filterAction=@filterAction" class="page-btn @(currentPage == totalPages ? "disabled" : "")">»</a>
+        </div>
+    </div>*@
+</div>-->

@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title – TaskManager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
+    <style>
+        /* ── Ocean Blue Design System ───────────────────────── */
+        :root {
+            --accent: #185FA5;
+            --accent-hover: #0c447c;
+            --accent-soft: #E6F1FB;
+            --accent-mid: #378ADD;
+            --accent-gradient: linear-gradient(135deg, #185FA5, #378ADD);
+            --sidebar-bg: #0d1220;
+            --sidebar-w: 252px;
+            --surface: #ffffff;
+            --bg: #f0f2f7;
+            --border: #e4e7ef;
+            --text: #1a1d2e;
+            --text-muted: #7b82a0;
+            --text-soft: #a0a8c0;
+            --success: #1D9E75;
+            --success-soft: #EAF3DE;
+            --warning: #BA7517;
+            --warning-soft: #FAEEDA;
+            --danger: #A32D2D;
+            --danger-soft: #FCEBEB;
+            --info: #185FA5;
+            --info-soft: #E6F1FB;
+            --radius: 10px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 4px rgba(0,0,0,.06);
+            --shadow: 0 2px 12px rgba(0,0,0,.08);
+            --shadow-md: 0 8px 28px rgba(0,0,0,.12);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* ═══════════════════════════════════════════════════════
+           SIDEBAR
+        ═══════════════════════════════════════════════════════ */
+        .sidebar {
+            width: var(--sidebar-w);
+            height: 100vh;
+            background: var(--sidebar-bg);
+            position: fixed;
+            top: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 300;
+            border-right: 1px solid rgba(255,255,255,.05);
+            transition: transform .25s ease;
+        }
+
+        /* Mobile: sidebar slides off-canvas */
+        @@media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+                .sidebar.open {
+                    transform: translateX(0);
+                }
+
+            .main-wrap {
+                margin-left: 0 !important;
+            }
+
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,.45);
+                z-index: 299;
+            }
+
+                .sidebar-overlay.open {
+                    display: block;
+                }
+        }
+
+        /* Brand */
+        .sidebar-brand {
+            padding: 20px 18px 16px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            border-bottom: 1px solid rgba(255,255,255,.06);
+            text-decoration: none;
+        }
+
+        .brand-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--accent-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: .85rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(24,95,165,.4);
+        }
+
+        .brand-name {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -.4px;
+        }
+
+        /* Nav */
+        .sidebar-nav {
+            flex: 1;
+            padding: 12px 10px;
+            overflow-y: auto;
+        }
+
+            .sidebar-nav::-webkit-scrollbar {
+                display: none;
+            }
+
+        .nav-label {
+            font-size: .65rem;
+            font-weight: 700;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,.25);
+            padding: 14px 10px 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 11px;
+            border-radius: 8px;
+            color: rgba(255,255,255,.5);
+            font-size: .84rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all .17s;
+            margin-bottom: 2px;
+        }
+
+            .nav-link i {
+                font-size: .95rem;
+                width: 17px;
+                text-align: center;
+                flex-shrink: 0;
+            }
+
+            .nav-link:hover {
+                color: rgba(255,255,255,.85);
+                background: rgba(255,255,255,.07);
+            }
+
+            .nav-link.active {
+                color: #fff;
+                background: var(--accent);
+                box-shadow: 0 4px 14px rgba(24,95,165,.38);
+            }
+
+        /* ── User Card (bottom of sidebar) ─────────────────── */
+        .sidebar-user {
+            border-top: 1px solid rgba(255,255,255,.06);
+            padding: 12px 10px;
+            position: relative;
+        }
+
+        .user-trigger {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: background .18s;
+            user-select: none;
+        }
+
+            .user-trigger:hover {
+                background: rgba(255,255,255,.07);
+            }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+            border: 2px solid rgba(255,255,255,.15);
+        }
+
+        .user-avatar-initials {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .78rem;
+            font-weight: 800;
+            flex-shrink: 0;
+            border: 2px solid rgba(255,255,255,.15);
+            letter-spacing: -.5px;
+        }
+
+        .user-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-name {
+            font-size: .82rem;
+            font-weight: 700;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-role {
+            font-size: .68rem;
+            color: rgba(255,255,255,.38);
+            font-weight: 500;
+            text-transform: capitalize;
+        }
+
+        .user-chevron {
+            font-size: .7rem;
+            color: rgba(255,255,255,.3);
+            transition: transform .22s;
+        }
+
+        .user-trigger.open .user-chevron {
+            transform: rotate(180deg);
+        }
+
+        /* Dropdown */
+        .user-dropdown {
+            position: absolute;
+            bottom: calc(100% + 6px);
+            left: 10px;
+            right: 10px;
+            background: #1a1f2e;
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 11px;
+            overflow: hidden;
+            box-shadow: 0 -8px 32px rgba(0,0,0,.35);
+            opacity: 0;
+            transform: translateY(8px);
+            pointer-events: none;
+            transition: opacity .2s, transform .2s;
+            z-index: 400;
+        }
+
+            .user-dropdown.open {
+                opacity: 1;
+                transform: translateY(0);
+                pointer-events: all;
+            }
+
+        .dropdown-header {
+            padding: 13px 14px 10px;
+            border-bottom: 1px solid rgba(255,255,255,.07);
+        }
+
+            .dropdown-header .d-name {
+                font-size: .85rem;
+                font-weight: 700;
+                color: #fff;
+            }
+
+            .dropdown-header .d-email {
+                font-size: .72rem;
+                color: rgba(255,255,255,.38);
+                margin-top: 1px;
+            }
+
+        .dropdown-item-custom {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            font-size: .82rem;
+            font-weight: 500;
+            color: rgba(255,255,255,.6);
+            text-decoration: none;
+            transition: background .15s, color .15s;
+            cursor: pointer;
+        }
+
+            .dropdown-item-custom i {
+                font-size: .9rem;
+                width: 15px;
+            }
+
+            .dropdown-item-custom:hover {
+                background: rgba(255,255,255,.07);
+                color: #fff;
+            }
+
+            .dropdown-item-custom.danger {
+                color: #fc8181;
+            }
+
+                .dropdown-item-custom.danger:hover {
+                    background: rgba(220,53,69,.15);
+                    color: #fca5a5;
+                }
+
+        .dropdown-divider-custom {
+            border: none;
+            border-top: 1px solid rgba(255,255,255,.07);
+            margin: 3px 0;
+        }
+
+        /* ═══════════════════════════════════════════════════════
+           MAIN CONTENT
+        ═══════════════════════════════════════════════════════ */
+        .main-wrap {
+            margin-left: var(--sidebar-w);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Topbar */
+        .topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 11px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 200;
+            gap: 12px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .topbar-title {
+            font-size: .92rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        /* Mobile hamburger */
+        .hamburger-btn {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+            color: var(--text-muted);
+            font-size: 1.15rem;
+            line-height: 1;
+        }
+
+        @@media (max-width: 768px) {
+            .hamburger-btn {
+                display: flex;
+                align-items: center;
+            }
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .topbar-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: .8rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all .17s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .topbar-btn-primary {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 2px 10px rgba(24,95,165,.28);
+        }
+
+            .topbar-btn-primary:hover {
+                background: var(--accent-hover);
+                color: #fff;
+                box-shadow: 0 4px 16px rgba(24,95,165,.4);
+            }
+
+        .page-body {
+            padding: 26px 28px;
+            flex: 1;
+        }
+
+        @@media (max-width: 640px) {
+            .page-body {
+                padding: 16px 14px;
+            }
+        }
+
+        /* ═══════════════════════════════════════════════════════
+           TOAST  — FIX: was missing  before if, so never rendered
+        ═══════════════════════════════════════════════════════ */
+        .toast-wrap {
+            position: fixed;
+            top: 18px;
+            right: 22px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .toast {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 18px;
+            border-radius: 10px;
+            background: #1a1d2e;
+            color: #fff;
+            font-size: .83rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-md);
+            animation: toastIn .28s cubic-bezier(.22,1,.36,1);
+            pointer-events: all;
+        }
+
+            .toast.success {
+                border-left: 4px solid var(--success);
+            }
+
+            .toast.error {
+                border-left: 4px solid var(--danger);
+            }
+
+        @@keyframes toastIn {
+            from {
+                transform: translateX(60px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* ═══════════════════════════════════════════════════════
+           CARDS
+        ═══════════════════════════════════════════════════════ */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card-head {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .card-head h6 {
+                font-size: .88rem;
+                font-weight: 700;
+                color: var(--text);
+                margin: 0;
+            }
+
+        /* ═══════════════════════════════════════════════════════
+           STAT CARDS  — FIX: use auto-fill so grid wraps on small screens
+           and labels like "In Progress" don't get clipped
+        ═══════════════════════════════════════════════════════ */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 14px;
+            margin-bottom: 26px;
+        }
+
+        .stat-card {
+            border-radius: var(--radius-lg);
+            padding: 20px 18px 16px;
+            position: relative;
+            overflow: hidden;
+            border: none;
+        }
+
+            .stat-card .sc-icon {
+                position: absolute;
+                right: 12px;
+                top: 12px;
+                font-size: 2rem;
+                opacity: .15;
+            }
+
+            .stat-card .sc-val {
+                font-size: 2rem;
+                font-weight: 800;
+                line-height: 1;
+            }
+
+            .stat-card .sc-lbl {
+                font-size: .72rem;
+                font-weight: 700;
+                opacity: .8;
+                margin-top: 6px;
+                text-transform: uppercase;
+                letter-spacing: .06em;
+                white-space: nowrap;
+            }
+
+        /* ═══════════════════════════════════════════════════════
+           TABLE
+        ═══════════════════════════════════════════════════════ */
+        .tbl {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+            .tbl th {
+                background: #f8f9fd;
+                padding: 9px 16px;
+                font-size: .7rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: .06em;
+                color: var(--text-muted);
+                border-bottom: 1px solid var(--border);
+                white-space: nowrap;
+            }
+
+            .tbl td {
+                padding: 11px 16px;
+                font-size: .84rem;
+                border-bottom: 1px solid var(--border);
+                vertical-align: middle;
+            }
+
+            .tbl tr:last-child td {
+                border-bottom: none;
+            }
+
+            .tbl tbody tr {
+                transition: background .12s;
+            }
+
+                .tbl tbody tr:hover {
+                    background: #f8f9fd;
+                }
+
+        /* ═══════════════════════════════════════════════════════
+           BADGES / PILLS
+        ═══════════════════════════════════════════════════════ */
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: .71rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .pill-todo {
+            background: #eef0f6;
+            color: #4b5563;
+        }
+
+        .pill-inprogress {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .pill-done {
+            background: var(--success-soft);
+            color: #166534;
+        }
+
+        .pill-high {
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+
+        .pill-medium {
+            background: var(--warning-soft);
+            color: var(--warning);
+        }
+
+        .pill-low {
+            background: var(--success-soft);
+            color: #166534;
+        }
+
+        /* ═══════════════════════════════════════════════════════
+           BUTTONS
+        ═══════════════════════════════════════════════════════ */
+        .btn-primary-tm {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 18px;
+            border-radius: var(--radius);
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            font-size: .83rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all .17s;
+            box-shadow: 0 2px 10px rgba(24,95,165,.25);
+        }
+
+            .btn-primary-tm:hover {
+                background: var(--accent-hover);
+                color: #fff;
+                box-shadow: 0 4px 16px rgba(24,95,165,.38);
+                transform: translateY(-1px);
+            }
+
+        .btn-outline-tm {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 16px;
+            border-radius: var(--radius);
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            font-size: .83rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all .17s;
+        }
+
+            .btn-outline-tm:hover {
+                border-color: var(--accent);
+                color: var(--accent);
+            }
+
+        .btn-ghost-tm {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 7px;
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            font-size: .78rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all .17s;
+        }
+
+            .btn-ghost-tm:hover {
+                background: #f0f2f7;
+                color: var(--text);
+            }
+
+        /* ═══════════════════════════════════════════════════════
+           KANBAN
+        ═══════════════════════════════════════════════════════ */
+        .kanban-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        @@media (max-width: 768px) {
+            .kanban-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .kanban-col {
+            background: #f0f2f7;
+            border-radius: var(--radius-lg);
+            padding: 14px;
+            min-height: 450px;
+        }
+
+        .kanban-col-hd {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+            .kanban-col-hd .kc-title {
+                font-size: .76rem;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: .07em;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+
+        .kc-count {
+            font-size: .7rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+
+        .task-card {
+            background: var(--surface);
+            border-radius: 9px;
+            padding: 12px 14px;
+            margin-bottom: 9px;
+            border: 1px solid var(--border);
+            border-left-width: 3px;
+            cursor: grab;
+            transition: box-shadow .18s, transform .15s;
+        }
+
+            .task-card:active {
+                cursor: grabbing;
+            }
+
+            .task-card:hover {
+                box-shadow: 0 6px 20px rgba(0,0,0,.11);
+                transform: translateY(-2px);
+            }
+
+            .task-card.overdue {
+                border-left-color: var(--danger);
+            }
+
+            .task-card.p-high {
+                border-left-color: var(--danger);
+            }
+
+            .task-card.p-medium {
+                border-left-color: var(--warning);
+            }
+
+            .task-card.p-low {
+                border-left-color: var(--success);
+            }
+
+            .task-card .tc-title {
+                font-size: .84rem;
+                font-weight: 700;
+                color: var(--text);
+                text-decoration: none;
+                line-height: 1.35;
+                display: block;
+            }
+
+                .task-card .tc-title:hover {
+                    color: var(--accent);
+                }
+
+            .task-card .tc-desc {
+                font-size: .73rem;
+                color: var(--text-muted);
+                margin-top: 5px;
+                line-height: 1.4;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+
+            .task-card .tc-foot {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-top: 9px;
+                gap: 6px;
+            }
+
+        .tc-due {
+            font-size: .7rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+            .tc-due.late {
+                color: var(--danger);
+            }
+
+        .tc-assignee {
+            font-size: .68rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+
+        /* ═══════════════════════════════════════════════════════
+           PAGINATION
+        ═══════════════════════════════════════════════════════ */
+        .pager {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+            .pager a, .pager span {
+                padding: 5px 11px;
+                border-radius: 7px;
+                font-size: .78rem;
+                font-weight: 700;
+                text-decoration: none;
+                transition: all .15s;
+            }
+
+            .pager a {
+                background: var(--bg);
+                color: var(--text-muted);
+                border: 1px solid var(--border);
+            }
+
+                .pager a:hover {
+                    border-color: var(--accent);
+                    color: var(--accent);
+                }
+
+            .pager .pg-active {
+                background: var(--accent);
+                color: #fff;
+                border: 1px solid var(--accent);
+            }
+
+        /* ═══════════════════════════════════════════════════════
+           EMPTY STATE  — improved with optional CTA slot
+        ═══════════════════════════════════════════════════════ */
+        .empty-state {
+            text-align: center;
+            padding: 52px 24px;
+            color: var(--text-muted);
+        }
+
+            .empty-state i {
+                font-size: 2.8rem;
+                opacity: .22;
+                display: block;
+                margin-bottom: 14px;
+            }
+
+            .empty-state p {
+                font-size: .875rem;
+                font-weight: 600;
+                margin-bottom: 16px;
+            }
+
+            .empty-state .empty-sub {
+                font-size: .8rem;
+                font-weight: 400;
+                color: var(--text-soft);
+                margin-bottom: 18px;
+            }
+
+        /* ═══════════════════════════════════════════════════════
+           FORMS
+        ═══════════════════════════════════════════════════════ */
+        .form-label-tm {
+            font-size: .72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .form-control, .form-select {
+            border-radius: 8px !important;
+            border-color: var(--border) !important;
+            font-size: .875rem !important;
+            font-family: 'Plus Jakarta Sans', sans-serif !important;
+            /* FIX: removed max-width:280px from Site.css — no override needed here */
+        }
+
+            .form-control:focus, .form-select:focus {
+                border-color: var(--accent) !important;
+                box-shadow: 0 0 0 3px rgba(24,95,165,.12) !important;
+            }
+
+        /* ═══════════════════════════════════════════════════════
+           PROFILE
+        ═══════════════════════════════════════════════════════ */
+        .avatar-lg {
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--border);
+        }
+
+        .avatar-initials-lg {
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+    </style>
+</head>
+<body>
+
+    @if (Session["UserId"] != null)
+    {
+        @* ── Mobile overlay ──────────────────────────────────── *@
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+        @* ─────────── SIDEBAR ─────────────────────────────────── *@
+        <aside class="sidebar" id="sidebar">
+
+            @* Brand *@
+            <a href="@Url.Action("Index","Dashboard")" class="sidebar-brand">
+                <div class="brand-icon"><i class="bi bi-kanban-fill"></i></div>
+                <span class="brand-name">TaskManager</span>
+            </a>
+
+            @* Nav links *@
+            <nav class="sidebar-nav">
+                @{
+                    string ctrl = ViewContext.RouteData.Values["controller"].ToString();
+                    string boardHref = Session["LastProjectId"] != null
+                        ? Url.Action("Details", "Project", new { id = Session["LastProjectId"] })
+                        : Url.Action("Index", "Project");
+                }
+                <div class="nav-label">Main</div>
+
+                <a href="@Url.Action("Index","Dashboard")"
+                   class="nav-link @(ctrl=="Dashboard" ? "active" : "")">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+
+                <a href="@boardHref"
+                   class="nav-link @(ctrl=="Project" && ViewContext.RouteData.Values["action"]?.ToString()=="Details" ? "active" : "")">
+                    <i class="bi bi-kanban"></i> Board
+                </a>
+
+                <a href="@Url.Action("Index","Project")"
+                   class="nav-link @(ctrl=="Project" && ViewContext.RouteData.Values["action"]?.ToString()!="Details" ? "active" : "")">
+                    <i class="bi bi-folder2-open"></i> Projects
+                </a>
+
+                <a href="@Url.Action("Index","Task")"
+                   class="nav-link @(ctrl=="Task" ? "active" : "")">
+                    <i class="bi bi-check2-square"></i> All Tasks
+                </a>
+
+                @if (Session["Role"]?.ToString() == "Admin")
+                {
+                    <div class="nav-label" style="margin-top:6px">Admin</div>
+                    <a href="@Url.Action("Index","Dashboard", new { activityPage = 1 })"
+                       class="nav-link" style="font-size:.82rem">
+                        <i class="bi bi-activity"></i> Activity Log
+                    </a>
+                }
+            </nav>
+
+            @* ── User card + dropdown ─────────────────────────── *@
+            <div class="sidebar-user">
+                @{
+                    string pic = Session["ProfilePicture"]?.ToString();
+                    string uname = Session["UserName"]?.ToString() ?? "User";
+                    string uemail = Session["UserEmail"]?.ToString() ?? "";
+                    string urole = Session["Role"]?.ToString() ?? "Member";
+                    string initials = "";
+                    if (!string.IsNullOrEmpty(uname))
+                    {
+                        var pts = uname.Split(' ');
+                        initials = pts.Length >= 2
+                            ? $"{pts[0][0]}{pts[pts.Length - 1][0]}".ToUpper()
+                            : uname.Substring(0, 1).ToUpper();
+                    }
+                }
+
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="dropdown-header">
+                        <div class="d-name">@uname</div>
+                        @if (!string.IsNullOrEmpty(uemail))
+                        {
+                            <div class="d-email">@uemail</div>
+                        }
+                        else
+                        {
+                            <div class="d-email" style="color:rgba(255,255,255,.25)">@urole</div>
+                        }
+                    </div>
+                    <a href="@Url.Action("Index","Profile")" class="dropdown-item-custom">
+                        <i class="bi bi-person-circle"></i> My Profile
+                    </a>
+                    <a href="@Url.Action("Index","Profile")?tab=settings" class="dropdown-item-custom">
+                        <i class="bi bi-gear"></i> Settings
+                    </a>
+                    <hr class="dropdown-divider-custom" />
+                    <a href="@Url.Action("Logout","Account")" class="dropdown-item-custom danger">
+                        <i class="bi bi-box-arrow-right"></i> Sign Out
+                    </a>
+                </div>
+
+                <div class="user-trigger" id="userTrigger" onclick="toggleUserMenu()">
+                    @if (!string.IsNullOrEmpty(pic))
+                    {
+                        <img src="@Url.Content("~/Uploads/Profiles/" + pic)"
+                             class="user-avatar" alt="@uname" />
+                    }
+                    else
+                    {
+                        <div class="user-avatar-initials">@initials</div>
+                    }
+                    <div class="user-info">
+                        <div class="user-name">@uname</div>
+                        <div class="user-role">@urole</div>
+                    </div>
+                    <i class="bi bi-chevron-up user-chevron"></i>
+                </div>
+            </div>
+        </aside>
+
+        @* ─────────── MAIN ────────────────────────────────────── *@
+        <div class="main-wrap">
+
+            @* Topbar *@
+            <header class="topbar">
+                <div class="topbar-left">
+                    @* Mobile hamburger *@
+                    <button class="hamburger-btn" onclick="openSidebar()" aria-label="Open menu">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <span class="topbar-title">@ViewBag.Title</span>
+                </div>
+                <div class="topbar-right">
+                    @if (Session["Role"]?.ToString() == "Admin")
+                    {
+                        <a href="@Url.Action("Create","Project")" class="topbar-btn topbar-btn-primary">
+                            <i class="bi bi-plus-lg"></i> <span class="d-none d-sm-inline">New Project</span>
+                        </a>
+                    }
+                </div>
+            </header>
+
+            @* Page content *@
+            <main class="page-body">
+                @RenderBody()
+            </main>
+        </div>
+
+        @* ── Toast notifications *@
+        if (TempData["Success"] != null || TempData["PasswordError"] != null)
+        {
+            <div class="toast-wrap" id="toastWrap">
+                if (TempData["Success"] != null)
+                {
+                <div class="toast success">
+                    <i class="bi bi-check-circle-fill"></i> @TempData["Success"]
+                </div>
+                }
+                if (TempData["PasswordError"] != null)
+                {
+                <div class="toast error">
+                    <i class="bi bi-x-circle-fill"></i> @TempData["PasswordError"]
+                </div>
+                }
+            </div>
+            <script>
+                setTimeout(function () {
+                    var w = document.getElementById('toastWrap');
+                    if (w) { w.style.transition = 'opacity .4s'; w.style.opacity = '0'; setTimeout(function () { if (w) w.remove(); }, 400); }
+                }, 3500);
+            </script>
+        }
+
+        @* ── Sidebar + dropdown JS ────────────────────────────── *@
+        <script>
+            function toggleUserMenu() {
+                var trigger = document.getElementById('userTrigger');
+                var dropdown = document.getElementById('userDropdown');
+                var isOpen = dropdown.classList.contains('open');
+                if (isOpen) {
+                    dropdown.classList.remove('open');
+                    trigger.classList.remove('open');
+                } else {
+                    dropdown.classList.add('open');
+                    trigger.classList.add('open');
+                }
+            }
+
+            document.addEventListener('click', function (e) {
+                var sidebar = document.querySelector('.sidebar-user');
+                if (sidebar && !sidebar.contains(e.target)) {
+                    document.getElementById('userDropdown')?.classList.remove('open');
+                    document.getElementById('userTrigger')?.classList.remove('open');
+                }
+            });
+
+            function openSidebar() {
+                document.getElementById('sidebar').classList.add('open');
+                document.getElementById('sidebarOverlay').classList.add('open');
+            }
+
+            function closeSidebar() {
+                document.getElementById('sidebar').classList.remove('open');
+                document.getElementById('sidebarOverlay').classList.remove('open');
+            }
+        </script>
+    }
+    else
+    {
+        @RenderBody()
+    }
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

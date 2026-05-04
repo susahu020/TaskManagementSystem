@@ -1,0 +1,423 @@
+@* ── Views/Task/Index.cshtml ────────────────────────────────── *@
+@model IEnumerable<TaskManagementSystem.Models.TaskItem>
+@{ ViewBag.Title = "All Tasks"; }
+@{ bool isAdmin = Session["Role"]?.ToString() == "Admin"; }
+
+<style>
+    /* ── Page header ───────────────────────────────────────── */
+    .page-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 22px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .page-head-title {
+        font-size: 1.3rem;
+        font-weight: 800;
+        margin: 0;
+        letter-spacing: -.5px;
+        color: var(--text);
+    }
+
+    .page-head-sub {
+        font-size: .8rem;
+        color: var(--text-muted);
+        margin: 3px 0 0;
+    }
+
+    /* ── Filter bar ────────────────────────────────────────── */
+    .filter-card {
+        padding: 14px 18px;
+        margin-bottom: 18px;
+    }
+
+    .filter-row {
+        display: flex;
+        gap: 10px;
+        align-items: flex-end;
+        flex-wrap: wrap;
+    }
+
+    .ff {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: 1;
+        min-width: 120px;
+    }
+
+        .ff label {
+            font-size: .68rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: .06em;
+        }
+
+        /* FIX: removed "min-width: 130px" — selects now grow with .ff flex
+       The Site.css max-width:280px has also been removed so these are full-width */
+        .ff select {
+            width: 100%;
+        }
+
+    /* ── Table ─────────────────────────────────────────────── */
+    .tasks-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .tasks-table th {
+            background: #f4f6fb;
+            padding: 9px 16px;
+            font-size: .68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .07em;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .tasks-table td {
+            padding: 11px 16px;
+            font-size: .84rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+            color: var(--text);
+        }
+
+        .tasks-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .tasks-table tbody tr {
+            transition: background .12s;
+        }
+
+            .tasks-table tbody tr:hover {
+                background: #f8f9fd;
+            }
+
+            .tasks-table tbody tr.overdue-row {
+                background: #fff8f8;
+            }
+
+                .tasks-table tbody tr.overdue-row:hover {
+                    background: #fff0f0;
+                }
+
+    /* Task name cell */
+    .t-name {
+        font-weight: 700;
+        color: var(--text);
+        text-decoration: none;
+        font-size: .85rem;
+    }
+
+        .t-name:hover {
+            color: var(--accent);
+        }
+
+    .t-desc {
+        font-size: .74rem;
+        color: var(--text-muted);
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 260px;
+    }
+
+    /* Project pill */
+    .proj-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: .78rem;
+        font-weight: 600;
+        color: var(--accent);
+        text-decoration: none;
+        background: var(--accent-soft);
+        padding: 2px 9px;
+        border-radius: 20px;
+        white-space: nowrap;
+    }
+
+        .proj-link:hover {
+            background: #B5D4F4;
+        }
+
+    /* Assignee */
+    .assignee-wrap {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .a-init {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--accent-gradient);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .62rem;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    /* Due date */
+    .due-normal {
+        color: var(--text-muted);
+        font-size: .8rem;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .due-late {
+        color: var(--danger);
+        font-weight: 700;
+        font-size: .8rem;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    /* Action buttons */
+    .act-btns {
+        display: flex;
+        gap: 5px;
+        justify-content: flex-end;
+    }
+
+    .icon-btn {
+        width: 30px;
+        height: 30px;
+        border-radius: 7px;
+        border: 1px solid var(--border);
+        background: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+        font-size: .78rem;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all .15s;
+        padding: 0;
+    }
+
+        .icon-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        .icon-btn.icon-danger:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+            background: var(--danger-soft);
+        }
+</style>
+
+<div class="page-head">
+    <div>
+        <h5 class="page-head-title">All Tasks</h5>
+        <p class="page-head-sub">@Model.Count() task@(Model.Count() != 1 ? "s" : "")</p>
+    </div>
+    @if (isAdmin)
+    {
+        <a href="@Url.Action("Create","Task")" class="btn-primary-tm">
+            <i class="bi bi-plus-lg"></i> New Task
+        </a>
+    }
+</div>
+
+@* ── Filter Bar ─────────────────────────────────────────────── *@
+<div class="card filter-card">
+    @using (Html.BeginForm("Index", "Task", FormMethod.Get))
+    {
+        <div class="filter-row">
+            <div class="ff">
+                <label>Project</label>
+                @* FIX: form-select is now full-width inside .ff because Site.css
+                    max-width:280px has been removed *@
+                <select name="projectId" class="form-select form-select-sm">
+                    <option value="">All Projects</option>
+                    @foreach (var p in ViewBag.Projects as List<TaskManagementSystem.Models.Project> ?? new List<TaskManagementSystem.Models.Project>())
+                    {
+                        <option value="@p.ProjectId"
+                                @(ViewBag.ProjectId != null && (int)ViewBag.ProjectId == p.ProjectId ? "selected" : "")>
+                            @p.Name
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="ff">
+                <label>Status</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">All Statuses</option>
+                    <option value="Todo" @(ViewBag.Status == "Todo" ? "selected" : "")>To Do</option>
+                    <option value="InProgress" @(ViewBag.Status == "InProgress" ? "selected" : "")>In Progress</option>
+                    <option value="Done" @(ViewBag.Status == "Done" ? "selected" : "")>Done</option>
+                </select>
+            </div>
+            <div class="ff">
+                <label>Priority</label>
+                <select name="priority" class="form-select form-select-sm">
+                    <option value="">All Priorities</option>
+                    <option value="High" @(ViewBag.Priority == "High" ? "selected" : "")>High</option>
+                    <option value="Medium" @(ViewBag.Priority == "Medium" ? "selected" : "")>Medium</option>
+                    <option value="Low" @(ViewBag.Priority == "Low" ? "selected" : "")>Low</option>
+                </select>
+            </div>
+            <div style="display:flex;gap:8px;align-self:flex-end;flex-shrink:0">
+                <button type="submit" class="btn-primary-tm" style="padding:7px 16px;font-size:.8rem">
+                    <i class="bi bi-funnel-fill"></i> Filter
+                </button>
+                <a href="@Url.Action("Index")" class="btn-outline-tm" style="padding:7px 14px;font-size:.8rem">
+                    <i class="bi bi-x-lg"></i> Reset
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+@* ── Tasks Table ─────────────────────────────────────────────── *@
+<div class="card" style="overflow:hidden">
+    @if (!Model.Any())
+    {
+        @* FIX: improved empty state with context-aware message and CTA *@
+        <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <p>No tasks match your filters</p>
+            <span class="empty-sub">Try adjusting the filters above, or create a new task.</span>
+            <div style="display:flex;gap:10px;justify-content:center;margin-top:4px">
+                <a href="@Url.Action("Index")" class="btn-outline-tm">
+                    <i class="bi bi-x-circle"></i> Clear Filters
+                </a>
+                @if (isAdmin)
+                {
+                    <a href="@Url.Action("Create","Task")" class="btn-primary-tm">
+                        <i class="bi bi-plus-lg"></i> New Task
+                    </a>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <table class="tasks-table">
+            <thead>
+                <tr>
+                    <th>Task</th>
+                    <th>Project</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Assigned To</th>
+                    <th>Due Date</th>
+                    <th style="text-align:right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var task in Model)
+                {
+                    bool overdue = task.DueDate.HasValue && task.DueDate < DateTime.Now && task.Status != "Done";
+                    string sc = task.Status == "Done" ? "done" : task.Status == "InProgress" ? "inprogress" : "todo";
+
+                    <tr class="@(overdue ? "overdue-row" : "")">
+                        <td>
+                            <a href="@Url.Action("Details", new { id = task.TaskId })" class="t-name">
+                                @task.Title
+                            </a>
+                            @if (!string.IsNullOrEmpty(task.Description))
+                            {
+                                @* FIX: added title attribute so full description is accessible on hover *@
+                                <div class="t-desc" title="@task.Description">@task.Description</div>
+                            }
+                        </td>
+                        <td>
+                            @if (task.Project != null)
+                            {
+                                <a href="@Url.Action("Details", "Project", new { id = task.ProjectId })"
+                                   class="proj-link">
+                                    <i class="bi bi-folder2" style="font-size:.7rem"></i>@task.Project.Name
+                                </a>
+                            }
+                            else
+                            {
+                                <span style="color:var(--text-muted)">—</span>
+                            }
+                        </td>
+                        <td>
+                            @* FIX: "InProgress" → "In Progress" with space — was rendering raw in original *@
+                            <span class="pill pill-@sc">
+                                @(task.Status == "InProgress" ? "In Progress" : task.Status == "Todo" ? "To Do" : task.Status)
+                            </span>
+                        </td>
+                        <td>
+                            <span class="pill pill-@task.Priority.ToLower()">@task.Priority</span>
+                        </td>
+                        <td>
+                            @if (task.AssignedUser != null)
+                            {
+                                <div class="assignee-wrap">
+                                    <div class="a-init">@task.AssignedUser.FullName.Substring(0, 1).ToUpper()</div>
+                                    <span style="font-size:.83rem">@task.AssignedUser.FullName</span>
+                                </div>
+                            }
+                            else
+                            {
+                                <span style="color:var(--text-muted);font-size:.82rem">Unassigned</span>
+                            }
+                        </td>
+                        <td>
+                            @if (task.DueDate.HasValue)
+                            {
+                                <span class="@(overdue ? "due-late" : "due-normal")">
+                                    <i class="bi bi-calendar2" style="font-size:.7rem"></i>
+                                    @task.DueDate.Value.ToString("MMM dd, yyyy")
+                                    @if (overdue)
+                                    {<text>⚠</text>}
+                                </span>
+                            }
+                            else
+                            {
+                                <span style="color:var(--text-muted)">—</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="act-btns">
+                                <a href="@Url.Action("Details", new { id = task.TaskId })"
+                                   class="icon-btn" title="View details">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="@Url.Action("Edit", new { id = task.TaskId })"
+                                   class="icon-btn" title="Edit task">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                @if (isAdmin)
+                                {
+                                    <form method="post" action="@Url.Action("Delete", "Task")" style="display:inline"
+                                          onsubmit="return confirm('Delete task \'@task.Title\'?')">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@task.TaskId" />
+                                        <button type="submit" class="icon-btn icon-danger" title="Delete task">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

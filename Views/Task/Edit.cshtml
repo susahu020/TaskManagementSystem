@@ -1,0 +1,149 @@
+@* ── Views/Task/Edit.cshtml ─────────────────────────────────── *@
+@model TaskManagementSystem.Models.TaskItem
+@{ ViewBag.Title = "Edit Task"; }
+
+<style>
+    .form-page-wrap {
+        max-width: 680px;
+        margin: 0 auto;
+    }
+
+    .form-section {
+        margin-bottom: 24px;
+    }
+
+    .form-section-title {
+        font-size: .72rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        margin-bottom: 14px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .field-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+
+    .field-grid-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 14px;
+    }
+
+    .form-field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+        .form-field label {
+            font-size: .72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: .05em;
+        }
+
+    .form-actions {
+        display: flex;
+        gap: 10px;
+        padding-top: 8px;
+    }
+</style>
+
+<div class="form-page-wrap">
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:16px;font-size:.8rem;color:var(--text-muted)">
+        <a href="@Url.Action("Index","Project")" style="color:var(--text-muted);text-decoration:none">Projects</a>
+        <i class="bi bi-chevron-right" style="font-size:.65rem"></i>
+        <a href="@Url.Action("Details",new{id=Model.TaskId})"
+           style="color:var(--text-muted);text-decoration:none">Task</a>
+        <i class="bi bi-chevron-right" style="font-size:.65rem"></i>
+        <span style="color:var(--text);font-weight:600">Edit</span>
+    </div>
+
+    <div class="card" style="padding:28px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:22px">
+            <div style="width:36px;height:36px;border-radius:9px;background:#FFF3CD;
+                        display:flex;align-items:center;justify-content:center;color:#BA7517;font-size:1rem">
+                <i class="bi bi-pencil-fill"></i>
+            </div>
+            <div>
+                <h5 style="font-weight:800;margin:0;letter-spacing:-.3px">Edit Task</h5>
+                <p style="color:var(--text-muted);font-size:.8rem;margin:2px 0 0">
+                    Update task details below
+                </p>
+            </div>
+        </div>
+
+        @using (Html.BeginForm("Edit", "Task", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.TaskId)
+            @Html.HiddenFor(m => m.ProjectId)
+            @Html.HiddenFor(m => m.CreatedBy)
+            @Html.ValidationSummary(true, "", new { @class = "alert alert-danger", style = "border-radius:9px;font-size:.83rem" })
+
+            <div class="form-section">
+                <div class="form-section-title">Task Details</div>
+
+                <div class="form-field" style="margin-bottom:16px">
+                    <label>Title *</label>
+                    @Html.TextBoxFor(m => m.Title, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.Title, "", new { @class = "text-danger", style = "font-size:.75rem" })
+                </div>
+                <div class="form-field">
+                    <label>Description</label>
+                    @Html.TextAreaFor(m => m.Description, new { @class = "form-control", rows = "3" })
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="form-section-title">Status, Priority & Assignment</div>
+                <div class="field-grid-2" style="margin-bottom:14px">
+                    <div class="form-field">
+                        <label>Status</label>
+                        @Html.DropDownListFor(m => m.Status,
+                                 new SelectList(new[] { "Todo", "InProgress", "Done" }, Model.Status),
+                                 new { @class = "form-select" })
+                    </div>
+                    <div class="form-field">
+                        <label>Priority</label>
+                        @Html.DropDownListFor(m => m.Priority,
+                                 new SelectList(new[] { "High", "Medium", "Low" }, Model.Priority),
+                                 new { @class = "form-select" })
+                    </div>
+                </div>
+                <div class="field-grid-2">
+                    <div class="form-field">
+                        <label>Assign To</label>
+                        @Html.DropDownListFor(m => m.AssignedTo,
+                                 (SelectList)ViewBag.Users, "— Unassigned —",
+                                 new { @class = "form-select" })
+                    </div>
+                    <div class="form-field">
+                        <label>Due Date</label>
+                        @Html.TextBoxFor(m => m.DueDate, "{0:yyyy-MM-dd}", new
+                        {
+                            @class = "form-control",
+                            type = "date"
+                        })
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary-tm">
+                    <i class="bi bi-check-lg"></i> Save Changes
+                </button>
+                <a href="@Url.Action("Details",new{id=Model.TaskId})" class="btn-outline-tm">
+                    Cancel
+                </a>
+            </div>
+        }
+    </div>
+</div>

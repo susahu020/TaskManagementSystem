@@ -1,0 +1,33 @@
+@* ════════════════════════════════════════════════════════════
+    Views/Shared/_TaskCard.cshtml
+    ════════════════════════════════════════════════════════════ *@
+@model TaskManagementSystem.Models.TaskItem
+@{
+    bool overdue = Model.DueDate.HasValue && Model.DueDate < DateTime.Now && Model.Status != "Done";
+    string pcls = "p-" + Model.Priority.ToLower();
+    string assignee = Model.AssignedUser?.FullName;
+    string firstName = !string.IsNullOrEmpty(assignee)
+        ? assignee.Split(' ')[0] : null;
+}
+<div class="task-card @pcls @(overdue ? "overdue" : "")" data-task-id="@Model.TaskId">
+    <a href="@Url.Action("Details","Task",new{id=Model.TaskId})" class="tc-title">
+        @Model.Title
+    </a>
+    @if (!string.IsNullOrEmpty(Model.Description))
+    {
+        <div class="tc-desc">@Model.Description</div>
+    }
+    <div class="tc-foot">
+        <span class="tc-due @(overdue ? "late" : "")">
+            @if (Model.DueDate.HasValue)
+            {
+                <i class="bi bi-calendar2"></i>
+                @Model.DueDate.Value.ToString("MMM dd")
+            }
+        </span>
+        @if (firstName != null)
+        {
+            <span class="tc-assignee"><i class="bi bi-person"></i> @firstName</span>
+        }
+    </div>
+</div>

@@ -1,0 +1,207 @@
+@* ── Views/Dashboard/Index.cshtml ───────────────────────────── *@
+@model TaskManagementSystem.Models.DashboardViewModel
+@{ ViewBag.Title = "Dashboard"; }
+
+@{
+    bool isAdmin = Session["Role"]?.ToString() == "Admin";
+    string firstName = (Session["UserName"]?.ToString() ?? "there").Split(' ')[0];
+}
+
+@* ── Greeting ─────────────────────────────────────────────── *@
+<div style="margin-bottom:26px">
+    <h4 style="font-weight:800;font-size:1.4rem;color:var(--text);margin:0;letter-spacing:-.4px">
+        Welcome back, @firstName! 
+    </h4>
+    <p style="color:var(--text-muted);font-size:.84rem;margin-top:5px">
+        @DateTime.Now.ToString("dddd, MMMM dd yyyy")
+        &nbsp;&nbsp;
+        @(isAdmin ? "Admin Dashboard" : "Your Tasks Overview")
+    </p>
+</div>
+
+@* ── Stat Cards  FIX: changed repeat(6,1fr) → stat-grid class (auto-fill, minmax)
+    so labels like "In Progress" wrap correctly on smaller screens ─── *@
+<div class="stat-grid">
+
+    <div class="stat-card" style="background:#185FA5;color:#fff">
+        <i class="bi bi-folder2 sc-icon"></i>
+        <div class="sc-val">@Model.TotalProjects</div>
+        <div class="sc-lbl">Projects</div>
+    </div>
+
+    <div class="stat-card" style="background:#534AB7;color:#fff">
+        <i class="bi bi-list-task sc-icon"></i>
+        <div class="sc-val">@Model.TotalTasks</div>
+        <div class="sc-lbl">Total Tasks</div>
+    </div>
+
+    @* FIX: changed #5F5E5A (poor contrast, low saturation) → #4B5563 *@
+    <div class="stat-card" style="background:#4B5563;color:#fff">
+        <i class="bi bi-circle sc-icon"></i>
+        <div class="sc-val">@Model.TodoCount</div>
+        <div class="sc-lbl">To Do</div>
+    </div>
+
+    <div class="stat-card" style="background:#378ADD;color:#fff">
+        <i class="bi bi-arrow-repeat sc-icon"></i>
+        <div class="sc-val">@Model.InProgressCount</div>
+        @* FIX: was "In Progress" but the label is fine here — just ensure stat-grid wraps it *@
+        <div class="sc-lbl">In Progress</div>
+    </div>
+
+    <div class="stat-card" style="background:#1D9E75;color:#fff">
+        <i class="bi bi-check-circle sc-icon"></i>
+        <div class="sc-val">@Model.DoneCount</div>
+        <div class="sc-lbl">Done</div>
+    </div>
+
+    <div class="stat-card" style="background:#A32D2D;color:#fff">
+        <i class="bi bi-exclamation-triangle sc-icon"></i>
+        <div class="sc-val">@Model.OverdueCount</div>
+        <div class="sc-lbl">Overdue</div>
+    </div>
+</div>
+
+@* ── Content Grid ──────────────────────────────────────────── *@
+<div style="display:grid;grid-template-columns:@(isAdmin ? "1fr 360px" : "1fr");gap:18px">
+
+    @* Recent Tasks *@
+    <div class="card">
+        <div class="card-head">
+            <h6><i class="bi bi-check2-square me-2" style="color:var(--accent)"></i>Recent Tasks</h6>
+            <a href="@Url.Action("Index","Task")" class="btn-ghost-tm">
+                View All <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        @if (Model.RecentTasks != null && Model.RecentTasks.Any())
+        {
+            <table class="tbl">
+                <thead>
+                    <tr>
+                        <th>Task</th>
+                        <th>Project</th>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th>Due</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in Model.RecentTasks)
+                    {
+                        bool ov = t.DueDate.HasValue && t.DueDate < DateTime.Now && t.Status != "Done";
+                        string sc = t.Status == "Done" ? "done" : t.Status == "InProgress" ? "inprogress" : "todo";
+
+                        <tr style="@(ov ? "background:#fff5f5" : "")">
+                            <td>
+                                <a href="@Url.Action("Details","Task",new{id=t.TaskId})"
+                                   style="font-weight:700;color:var(--text);text-decoration:none">
+                                    @t.Title
+                                </a>
+                            </td>
+                            <td style="color:var(--text-muted);font-size:.8rem">
+                                @(t.Project?.Name ?? "—")
+                            </td>
+                            @* FIX: consistent "In Progress" display — applied in both Dashboard & Task views *@
+                            <td><span class="pill pill-@sc">@(t.Status == "InProgress" ? "In Progress" : t.Status)</span></td>
+                            <td><span class="pill pill-@t.Priority.ToLower()">@t.Priority</span></td>
+                            <td style="font-size:.8rem;@(ov ? "color:var(--danger);font-weight:700" : "color:var(--text-muted)")">
+                                @(t.DueDate.HasValue ? t.DueDate.Value.ToString("MMM dd") : "—")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            @* FIX: empty state now has a CTA button so users know what to do *@
+            <div class="empty-state">
+                <i class="bi bi-inbox"></i>
+                <p>No tasks yet</p>
+                <span class="empty-sub">Create a project and add tasks to get started.</span>
+                @if (isAdmin)
+                {
+                    <a href="@Url.Action("Create","Project")" class="btn-primary-tm">
+                        <i class="bi bi-plus-lg"></i> Create a Project
+                    </a>
+                }
+                else
+                {
+                    <a href="@Url.Action("Index","Project")" class="btn-outline-tm">
+                        <i class="bi bi-folder2-open"></i> Browse Projects
+                    </a>
+                }
+            </div>
+        }
+    </div>
+
+    @* Activity Feed — Admin only *@
+    @if (isAdmin)
+    {
+        <div class="card" style="display:flex;flex-direction:column;overflow:hidden">
+            <div class="card-head">
+                <h6><i class="bi bi-activity me-2" style="color:var(--success)"></i>Activity Feed</h6>
+                <small style="color:var(--text-soft);font-size:.72rem">
+                    Page @Model.ActivityPage / @Model.ActivityPages
+                </small>
+            </div>
+
+            <div style="flex:1;overflow:hidden">
+                @if (Model.RecentActivity != null && Model.RecentActivity.Any())
+                {
+                    <ul style="list-style:none;margin:0;padding:0">
+                        @foreach (var log in Model.RecentActivity)
+                        {
+                            <li style="padding:10px 18px;border-bottom:1px solid var(--border);
+                                       display:flex;gap:10px;align-items:flex-start">
+                                <div style="width:7px;height:7px;border-radius:50%;background:var(--accent);
+                                            margin-top:5px;flex-shrink:0"></div>
+                                <div>
+                                    <div style="font-size:.82rem;color:var(--text);line-height:1.4">
+                                        @log.Action
+                                    </div>
+                                    <div style="font-size:.7rem;color:var(--text-muted);margin-top:2px">
+                                        <i class="bi bi-clock"></i> @log.CreatedAt.ToString("MMM dd, HH:mm")
+                                    </div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <div class="empty-state"><i class="bi bi-activity"></i><p>No activity yet.</p></div>
+                }
+            </div>
+
+            @if (Model.ActivityPages > 1)
+            {
+                <div style="padding:11px 18px;border-top:1px solid var(--border);
+                            display:flex;justify-content:center">
+                    <div class="pager">
+                        @if (Model.ActivityPage > 1)
+                        {
+                            <a href="@Url.Action("Index","Dashboard",new{activityPage=Model.ActivityPage-1})">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                        }
+                        @for (int p = 1; p <= Model.ActivityPages; p++)
+                        {
+                            if (p == Model.ActivityPage)
+                            {<span class="pg-active">@p</span> }
+                        else
+                        { <a href="@Url.Action("Index","Dashboard",new{activityPage=p})">@p</a>}
+                }
+                        @if (Model.ActivityPage < Model.ActivityPages)
+                        {
+                            <a href="@Url.Action("Index","Dashboard",new{activityPage=Model.ActivityPage+1})">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

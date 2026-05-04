@@ -1,0 +1,406 @@
+@* ── Views/Task/Details.cshtml ──────────────────────────────── *@
+@model TaskManagementSystem.Models.TaskItem
+@{ ViewBag.Title = Model.Title; }
+
+@{
+    bool overdue = Model.DueDate.HasValue && Model.DueDate < DateTime.Now && Model.Status != "Done";
+    string sc = Model.Status == "Done" ? "done" : Model.Status == "InProgress" ? "inprogress" : "todo";
+    string creatorName = Model.Creator?.FullName ?? "Unknown";
+    string projectName = Model.Project?.Name ?? "Unknown";
+    bool isAdmin = Session["Role"]?.ToString() == "Admin";
+}
+
+<style>
+    .task-detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 292px;
+        gap: 18px;
+        align-items: start;
+    }
+
+    .meta-label {
+        font-size: .68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        color: var(--text-muted);
+        margin-bottom: 5px;
+    }
+
+    .meta-value {
+        font-size: .875rem;
+        color: var(--text);
+        font-weight: 500;
+    }
+
+    .meta-row {
+        margin-bottom: 16px;
+    }
+
+    .comment-item {
+        display: flex;
+        gap: 11px;
+        margin-bottom: 16px;
+    }
+
+    .c-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .75rem;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    .c-bubble {
+        flex: 1;
+        background: #f8f9fd;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 11px 14px;
+    }
+
+    .c-head {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 5px;
+    }
+
+    .c-name {
+        font-size: .8rem;
+        font-weight: 700;
+        color: var(--text);
+    }
+
+    .c-time {
+        font-size: .72rem;
+        color: var(--text-muted);
+    }
+
+    .c-text {
+        font-size: .855rem;
+        line-height: 1.5;
+        color: var(--text);
+    }
+
+    .comment-form {
+        display: flex;
+        gap: 9px;
+        margin-top: 16px;
+    }
+
+    .comment-input {
+        flex: 1;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 10px 14px;
+        font-size: .875rem;
+        font-family: inherit;
+        outline: none;
+        transition: border-color .18s;
+        background: #fff;
+        color: var(--text);
+    }
+
+        .comment-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(24,95,165,.1);
+        }
+
+    .move-btn {
+        width: 100%;
+        padding: 9px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: #fff;
+        font-size: .82rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        transition: all .17s;
+        text-decoration: none;
+        color: var(--text-muted);
+        font-family: inherit;
+    }
+
+        .move-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        .move-btn.done-btn:hover {
+            border-color: var(--success);
+            color: var(--success);
+            background: var(--success-soft);
+        }
+
+        .move-btn i {
+            font-size: .9rem;
+        }
+</style>
+
+@* Breadcrumb *@
+<div style="display:flex;align-items:center;gap:6px;margin-bottom:16px;font-size:.8rem;color:var(--text-muted)">
+    <a href="@Url.Action("Index","Project")" style="color:var(--text-muted);text-decoration:none">Projects</a>
+    <i class="bi bi-chevron-right" style="font-size:.65rem"></i>
+    @if (Model.Project != null)
+    {
+        <a href="@Url.Action("Details","Project",new{id=Model.ProjectId})"
+           style="color:var(--text-muted);text-decoration:none">@projectName</a>
+        <i class="bi bi-chevron-right" style="font-size:.65rem"></i>
+    }
+    <span style="color:var(--text);font-weight:600">Task</span>
+</div>
+
+<div class="task-detail-grid">
+
+    @* ── LEFT: Main task body ──────────────────────────────── *@
+    <div>
+        <div class="card" style="padding:26px">
+
+            @* Header *@
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px">
+                <h4 style="font-size:1.3rem;font-weight:800;line-height:1.3;margin:0;letter-spacing:-.4px">
+                    @Model.Title
+                </h4>
+                <a href="@Url.Action("Edit",new{id=Model.TaskId})"
+                   class="btn-outline-tm" style="flex-shrink:0;padding:6px 12px;font-size:.78rem">
+                    <i class="bi bi-pencil"></i> Edit
+                </a>
+            </div>
+
+            @* Meta *@
+            <div style="font-size:.78rem;color:var(--text-muted);margin-bottom:16px;line-height:1.6">
+                In <a href="@Url.Action("Details","Project",new{id=Model.ProjectId})"
+                      style="color:var(--accent);font-weight:700;text-decoration:none">@projectName</a>
+                    &nbsp;·&nbsp; Created by <strong style="color:var(--text)">@creatorName</strong>
+                    &nbsp;·&nbsp; @Model.CreatedAt.ToString("MMM dd, yyyy")
+                </div>
+
+                @* Badges *@
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px">
+                    <span class="pill pill-@sc" style="font-size:.78rem;padding:4px 12px">
+                        @(Model.Status == "InProgress" ? "In Progress" : Model.Status)
+                    </span>
+                    <span class="pill pill-@Model.Priority.ToLower()" style="font-size:.78rem;padding:4px 12px">
+                        @Model.Priority Priority
+                    </span>
+                    @if (overdue)
+                    {
+                        <span class="pill" style="background:var(--danger-soft);color:var(--danger);font-size:.78rem;padding:4px 12px">
+                            <i class="bi bi-exclamation-triangle me-1"></i>Overdue
+                        </span>
+                    }
+                </div>
+
+                @* Description *@
+                <div style="margin-bottom:26px">
+                    <div class="meta-label">Description</div>
+                    <div style="font-size:.875rem;line-height:1.7;color:var(--text)">
+                        @if (string.IsNullOrEmpty(Model.Description))
+                        {
+                            <em style="color:var(--text-muted)">No description provided.</em>
+                        }
+                        else
+                        {
+                            @Html.Raw(Model.Description.Replace("\n", "<br/>"))
+                        }
+                    </div>
+                </div>
+
+                <hr style="border-color:var(--border);margin-bottom:22px" />
+
+                @* Comments *@
+                <div>
+                    <div style="font-size:.9rem;font-weight:800;margin-bottom:16px;
+                            display:flex;align-items:center;gap:7px">
+                        <i class="bi bi-chat-dots" style="color:var(--accent)"></i>
+                        Comments
+                        <span style="font-size:.75rem;font-weight:700;background:var(--bg);
+                                 padding:1px 8px;border-radius:20px;color:var(--text-muted)">
+                            @(Model.Comments?.Count ?? 0)
+                        </span>
+                    </div>
+
+                    @if (Model.Comments != null && Model.Comments.Any())
+                    {
+                        foreach (var c in Model.Comments.OrderBy(x => x.CreatedAt))
+                        {
+                            string cAuthor = c.User?.FullName ?? "User";
+                            string cInitial = cAuthor.Length > 0 ? cAuthor.Substring(0, 1).ToUpper() : "?";
+                            <div class="comment-item">
+                                <div class="c-avatar">@cInitial</div>
+                                <div class="c-bubble">
+                                    <div class="c-head">
+                                        <span class="c-name">@cAuthor</span>
+                                        <span class="c-time">
+                                            <i class="bi bi-clock" style="font-size:.65rem"></i>
+                                            @c.CreatedAt.ToString("MMM dd, HH:mm")
+                                        </span>
+                                    </div>
+                                    <p class="c-text">@c.Content</p>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p style="color:var(--text-muted);font-size:.85rem;font-style:italic;margin-bottom:8px">
+                            No comments yet — be the first to add one.
+                        </p>
+                    }
+
+                    @* Add comment *@
+                    @using (Html.BeginForm("AddComment", "Task", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="taskId" value="@Model.TaskId" />
+                        <div class="comment-form">
+                            <input type="text" name="content" class="comment-input"
+                                   placeholder="Write a comment…" required
+                                   autocomplete="off" />
+                            <button type="submit" class="btn-primary-tm" style="padding:10px 14px;flex-shrink:0">
+                                <i class="bi bi-send-fill"></i>
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @* ── RIGHT: Meta panel ─────────────────────────────────── *@
+        <div style="display:flex;flex-direction:column;gap:14px">
+
+            @* Details card *@
+            <div class="card" style="padding:20px">
+                <div style="font-size:.8rem;font-weight:800;margin-bottom:16px;letter-spacing:-.2px">
+                    Task Details
+                </div>
+
+                <div class="meta-row">
+                    <div class="meta-label">Assigned To</div>
+                    @if (Model.AssignedUser != null)
+                    {
+                        <div style="display:flex;align-items:center;gap:8px">
+                            <div style="width:26px;height:26px;border-radius:50%;background:var(--accent);
+                                    color:#fff;display:flex;align-items:center;justify-content:center;
+                                    font-size:.65rem;font-weight:800;flex-shrink:0">
+                                @Model.AssignedUser.FullName.Substring(0, 1).ToUpper()
+                            </div>
+                            <span class="meta-value">@Model.AssignedUser.FullName</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <span class="meta-value" style="color:var(--text-muted)">Unassigned</span>
+                    }
+                </div>
+
+                <div class="meta-row">
+                    <div class="meta-label">Due Date</div>
+                    <div class="meta-value @(overdue ? "text-danger" : "")">
+                        @if (Model.DueDate.HasValue)
+                        {
+                            <span style="display:flex;align-items:center;gap:4px;@(overdue?"color:var(--danger);font-weight:700":"")">
+                                <i class="bi bi-calendar2" style="font-size:.8rem"></i>
+                                @Model.DueDate.Value.ToString("dddd, MMM dd yyyy")
+                            </span>
+                        }
+                        else
+                        {
+                            <span style="color:var(--text-muted)">No due date</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="meta-row">
+                    <div class="meta-label">Project</div>
+                    <a href="@Url.Action("Details","Project",new{id=Model.ProjectId})"
+                       style="color:var(--accent);text-decoration:none;font-weight:600;font-size:.875rem;
+                          display:flex;align-items:center;gap:5px">
+                        <i class="bi bi-folder2"></i>@projectName
+                    </a>
+                </div>
+
+                <div class="meta-row" style="margin-bottom:0">
+                    <div class="meta-label">Created</div>
+                    <div class="meta-value" style="color:var(--text-muted);font-size:.8rem">
+                        @Model.CreatedAt.ToString("MMM dd, yyyy HH:mm")
+                    </div>
+                </div>
+            </div>
+
+            @* Move Task *@
+            <div class="card" style="padding:18px 20px">
+                <div style="font-size:.8rem;font-weight:800;margin-bottom:13px">Move Task</div>
+                <div style="display:flex;flex-direction:column;gap:7px">
+                    @if (Model.Status != "Todo")
+                    {
+                        <button onclick="moveTask('Todo')" class="move-btn">
+                            <i class="bi bi-circle"></i> Move to To Do
+                        </button>
+                    }
+                    @if (Model.Status != "InProgress")
+                    {
+                        <button onclick="moveTask('InProgress')" class="move-btn">
+                            <i class="bi bi-arrow-repeat" style="color:var(--accent)"></i> Move to In Progress
+                        </button>
+                    }
+                    @if (Model.Status != "Done")
+                    {
+                        <button onclick="moveTask('Done')" class="move-btn done-btn">
+                            <i class="bi bi-check-circle" style="color:var(--success)"></i> Mark as Done
+                        </button>
+                    }
+                </div>
+            </div>
+
+            @* Delete (Admin only) *@
+            @if (isAdmin)
+            {
+                <div class="card" style="padding:16px 20px;border-color:#fca5a5">
+                    @using (Html.BeginForm("Delete", "Task", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.TaskId" />
+                        <button type="submit" class="btn-outline-tm w-100"
+                                style="color:var(--danger);border-color:#fca5a5;justify-content:center"
+                                onclick="return confirm('Delete \'@Model.Title\'? This cannot be undone.')">
+                            <i class="bi bi-trash"></i> Delete Task
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    @section Scripts {
+        <script>
+    function moveTask(status) {
+        var btn = event.currentTarget;
+        btn.disabled = true;
+        btn.style.opacity = '.6';
+        fetch('@Url.Action("UpdateStatus","Task")', {
+            method:  'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body:    'taskId=@Model.TaskId&status=' + status
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data.success) { location.reload(); }
+            else {
+                alert('Failed to update status.');
+                btn.disabled = false; btn.style.opacity = '1';
+            }
+        });
+    }
+        </script>
+    }

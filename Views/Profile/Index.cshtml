@@ -1,0 +1,498 @@
+﻿@* ── Views/Profile/Index.cshtml ─────────────────────────────── *@
+@* FIX #4: Split into two tabs — "My Profile" and "Settings"
+    Sidebar: "My Profile" → /Profile  |  "Settings" → /Profile?tab=settings *@
+@model TaskManagementSystem.Models.EditProfileViewModel
+@{ ViewBag.Title = "My Profile"; }
+
+@{
+    bool isAdmin = Session["Role"]?.ToString() == "Admin";
+    string pic = Model.CurrentProfilePicture;
+    string uname = Model.FullName ?? "";
+    string initials = "";
+    if (!string.IsNullOrEmpty(uname))
+    {
+        var pts = uname.Split(' ');
+        initials = pts.Length >= 2
+            ? $"{pts[0][0]}{pts[pts.Length - 1][0]}".ToUpper()
+            : uname.Substring(0, 1).ToUpper();
+    }
+
+    // FIX #4: read tab from query string — default to "profile"
+    string activeTab = (Request.QueryString["tab"] ?? "profile").ToLower();
+    bool showSettings = activeTab == "settings";
+}
+
+<style>
+    .profile-wrap {
+        max-width: 860px;
+        margin: 0 auto;
+    }
+
+    /* Hero banner */
+    .profile-hero {
+        background: linear-gradient(135deg, #0c1829 0%, #0f2744 100%);
+        border-radius: 14px;
+        padding: 26px 28px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 22px;
+        border: 1px solid rgba(24,95,165,.25);
+    }
+
+    .hero-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid rgba(24,95,165,.5);
+        flex-shrink: 0;
+    }
+
+    .hero-initials {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: linear-gradient(135deg,var(--accent),#378ADD);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.7rem;
+        font-weight: 800;
+        border: 3px solid rgba(24,95,165,.3);
+    }
+
+    .hero-name {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: #fff;
+        letter-spacing: -.4px;
+        margin: 0 0 3px;
+    }
+
+    .hero-email {
+        font-size: .82rem;
+        color: rgba(255,255,255,.45);
+    }
+
+    .hero-role {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 8px;
+        padding: 3px 12px;
+        border-radius: 20px;
+        font-size: .72rem;
+        font-weight: 700;
+        background: rgba(24,95,165,.25);
+        color: #93c5fd;
+    }
+
+    /* Tab nav */
+    .tab-nav {
+        display: flex;
+        gap: 4px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 4px;
+        margin-bottom: 20px;
+        width: fit-content;
+    }
+
+    .tab-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 18px;
+        border-radius: 8px;
+        font-size: .82rem;
+        font-weight: 600;
+        text-decoration: none;
+        color: var(--text-muted);
+        transition: all .16s;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+    }
+
+        .tab-btn:hover {
+            color: var(--text);
+            background: rgba(0,0,0,.04);
+        }
+
+        .tab-btn.active {
+            background: var(--surface);
+            color: var(--text);
+            box-shadow: 0 1px 4px rgba(0,0,0,.08);
+        }
+
+            .tab-btn.active i {
+                color: var(--accent);
+            }
+
+    /* Form fields */
+    .form-field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        margin-bottom: 16px;
+    }
+
+        .form-field label {
+            font-size: .72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: .05em;
+        }
+
+    /* Profile grid (2 col) */
+    .profile-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+    }
+
+    @@media (max-width: 640px) {
+        .profile-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Picture upload */
+    .pic-upload-zone {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 16px 0 8px;
+        cursor: pointer;
+    }
+
+    .pic-preview {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--border);
+    }
+
+    .pic-initials {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: var(--accent-soft);
+        color: var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        font-weight: 800;
+        border: 2px solid var(--border);
+    }
+
+    .pic-upload-label {
+        font-size: .75rem;
+        color: var(--text-muted);
+        text-align: center;
+        line-height: 1.4;
+    }
+
+    .pic-change-btn {
+        font-size: .75rem;
+        font-weight: 700;
+        color: var(--accent);
+        background: var(--accent-soft);
+        border: 1px solid #B5D4F4;
+        padding: 4px 12px;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: all .17s;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+        .pic-change-btn:hover {
+            background: #B5D4F4;
+        }
+
+    /* Password strength */
+    .strength-track {
+        height: 4px;
+        background: var(--border);
+        border-radius: 99px;
+        overflow: hidden;
+        margin-top: 6px;
+    }
+
+    .strength-fill {
+        height: 100%;
+        border-radius: 99px;
+        transition: all .3s;
+    }
+
+    .strength-lbl {
+        font-size: .7rem;
+        margin-top: 3px;
+        font-weight: 600;
+    }
+
+    /* Account info */
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(3,1fr);
+        gap: 20px;
+    }
+
+    @@media (max-width:560px) {
+        .info-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    .info-item-label {
+        font-size: .68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        color: var(--text-muted);
+        margin-bottom: 4px;
+    }
+
+    .info-item-val {
+        font-size: .9rem;
+        font-weight: 600;
+        color: var(--text);
+    }
+
+    /* Settings section card */
+    .settings-section {
+        margin-bottom: 18px;
+    }
+
+    .settings-section-title {
+        font-size: .72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        color: var(--text-muted);
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+    }
+</style>
+
+<div class="profile-wrap">
+
+    @* Hero banner *@
+    <div class="profile-hero">
+        @if (!string.IsNullOrEmpty(pic))
+        {<img src="@Url.Content("~/Uploads/Profiles/" + pic)" class="hero-avatar" alt="avatar" /> }
+        else
+        { <div class="hero-initials">@initials</div>}
+        <div>
+            <h4 class="hero-name">@Model.FullName</h4>
+            <div class="hero-email">@Model.Email</div>
+            <div class="hero-role">@(isAdmin ? "👑 Admin" : "👤 Member")</div>
+        </div>
+    </div>
+
+    @* FIX #4: Tab navigation *@
+    <div class="tab-nav">
+        <a href="@Url.Action("Index","Profile")"
+           class="tab-btn @(!showSettings ? "active" : "")">
+            <i class="bi bi-person-circle"></i> My Profile
+        </a>
+        <a href="@Url.Action("Index","Profile")?tab=settings"
+           class="tab-btn @(showSettings ? "active" : "")">
+            <i class="bi bi-gear"></i> Settings
+        </a>
+    </div>
+
+    @* ── TAB: MY PROFILE ────────────────────────────────────── *@
+    @if (!showSettings)
+    {
+        <div class="profile-grid">
+
+            @* Edit Profile *@
+            <div class="card" style="padding:24px">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px">
+                    <div style="width:30px;height:30px;border-radius:8px;background:var(--accent-soft);
+                                display:flex;align-items:center;justify-content:center;color:var(--accent)">
+                        <i class="bi bi-person-fill" style="font-size:.85rem"></i>
+                    </div>
+                    <h6 style="font-weight:800;margin:0;font-size:.9rem">Edit Profile</h6>
+                </div>
+
+                @using (Html.BeginForm("EditProfile", "Profile", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(m => m.UserId)
+                    @Html.ValidationSummary(true, "", new { @class = "alert alert-danger py-2", style = "border-radius:8px;font-size:.8rem" })
+
+                    <label class="pic-upload-zone" for="profilePicInput">
+                        @if (!string.IsNullOrEmpty(pic))
+                        {<img id="avatarPreview" src="@Url.Content("~/Uploads/Profiles/" + pic)" class="pic-preview" alt="preview" /> }
+                        else
+                        { <div id="avatarPreview" class="pic-initials">@initials</div>}
+                        <span class="pic-change-btn"><i class="bi bi-camera"></i> Change photo</span>
+                        <span class="pic-upload-label">JPG, PNG, WEBP · Max 2MB</span>
+                    </label>
+                    <input type="file" id="profilePicInput" name="ProfilePictureFile"
+                           accept="image/*" style="display:none" onchange="previewPic(this)" />
+                    @Html.ValidationMessage("ProfilePictureFile", "", new { @class = "text-danger", style = "font-size:.75rem;display:block" })
+
+                    <div class="form-field">
+                        <label>Full Name</label>
+                        @Html.TextBoxFor(m => m.FullName, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "text-danger", style = "font-size:.75rem" })
+                    </div>
+                    <div class="form-field">
+                        <label>Email</label>
+                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger", style = "font-size:.75rem" })
+                    </div>
+
+                    <button type="submit" class="btn-primary-tm w-100" style="justify-content:center">
+                        <i class="bi bi-check-lg"></i> Save Changes
+                    </button>
+                }
+            </div>
+
+            @* Account Info *@
+            <div class="card" style="padding:24px">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px">
+                    <div style="width:30px;height:30px;border-radius:8px;background:#EAF3DE;
+                                display:flex;align-items:center;justify-content:center;color:#1D9E75">
+                        <i class="bi bi-info-circle-fill" style="font-size:.85rem"></i>
+                    </div>
+                    <h6 style="font-weight:800;margin:0;font-size:.9rem">Account Information</h6>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:16px">
+                    <div>
+                        <div class="info-item-label">User ID</div>
+                        <div class="info-item-val">#@Model.UserId</div>
+                    </div>
+                    <div>
+                        <div class="info-item-label">Role</div>
+                        <div class="info-item-val">@Session["Role"]</div>
+                    </div>
+                    <div>
+                        <div class="info-item-label">Profile Photo</div>
+                        <div class="info-item-val">@(string.IsNullOrEmpty(pic) ? "Using initials" : "Custom photo ✓")</div>
+                    </div>
+                    <div>
+                        <div class="info-item-label">Member Since</div>
+                        <div class="info-item-val" style="font-size:.84rem;color:var(--text-muted)">
+                            Account #@Model.UserId
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @* ── TAB: SETTINGS ──────────────────────────────────────── *@
+    @if (showSettings)
+    {
+        <div class="settings-section">
+            <div class="settings-section-title">Security</div>
+
+            <div class="card" style="padding:24px;max-width:480px">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px">
+                    <div style="width:30px;height:30px;border-radius:8px;background:#EEEDFE;
+                                display:flex;align-items:center;justify-content:center;color:#534AB7">
+                        <i class="bi bi-shield-lock-fill" style="font-size:.85rem"></i>
+                    </div>
+                    <h6 style="font-weight:800;margin:0;font-size:.9rem">Change Password</h6>
+                </div>
+
+                @using (Html.BeginForm("ChangePassword", "Profile", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(m => m.UserId)
+
+                    <div class="form-field">
+                        <label>Current Password</label>
+                        <input type="password" name="CurrentPassword" required class="form-control"
+                               placeholder="Enter current password" />
+                    </div>
+                    <div class="form-field" style="margin-bottom:4px">
+                        <label>New Password</label>
+                        <input type="password" name="NewPassword" id="newPwd" required
+                               minlength="6" class="form-control" placeholder="Min 6 characters" />
+                    </div>
+                    <div style="margin-bottom:16px">
+                        <div class="strength-track">
+                            <div class="strength-fill" id="sFill" style="width:0%"></div>
+                        </div>
+                        <div class="strength-lbl" id="sLabel" style="color:var(--text-muted)"></div>
+                    </div>
+                    <div class="form-field">
+                        <label>Confirm New Password</label>
+                        <input type="password" name="ConfirmPassword" required class="form-control"
+                               placeholder="Repeat new password" />
+                    </div>
+
+                    <button type="submit" class="btn-primary-tm w-100"
+                            style="justify-content:center;background:#534AB7;box-shadow:0 2px 10px rgba(83,74,183,.3)">
+                        <i class="bi bi-shield-check"></i> Change Password
+                    </button>
+                }
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <div class="settings-section-title">Session</div>
+            <div class="card" style="padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:480px">
+                <div>
+                    <div style="font-size:.85rem;font-weight:600;color:var(--text)">Sign out of all devices</div>
+                    <div style="font-size:.75rem;color:var(--text-muted);margin-top:2px">End your current session and return to the login page.</div>
+                </div>
+                <a href="@Url.Action("Logout","Account")" class="btn-outline-tm" style="flex-shrink:0;color:var(--danger);border-color:var(--danger-soft)">
+                    <i class="bi bi-box-arrow-right"></i> Sign Out
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function previewPic(input) {
+            if (!input.files || !input.files[0]) return;
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                var prev = document.getElementById('avatarPreview');
+                var img = document.createElement('img');
+                img.id = 'avatarPreview'; img.src = e.target.result; img.className = 'pic-preview';
+                prev.parentNode.replaceChild(img, prev);
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+
+        var newPwd = document.getElementById('newPwd');
+        if (newPwd) {
+            newPwd.addEventListener('input', function () {
+                var v = this.value, s = 0;
+                if (v.length >= 6) s++;
+                if (v.length >= 10) s++;
+                if (/[A-Z]/.test(v)) s++;
+                if (/[0-9]/.test(v)) s++;
+                if (/[^A-Za-z0-9]/.test(v)) s++;
+                var colors = ['#e4e7ef', '#A32D2D', '#BA7517', '#185FA5', '#1D9E75'];
+                var labels = ['', 'Weak', 'Fair', 'Good', 'Strong'];
+                var pcts = ['0%', '25%', '50%', '75%', '100%'];
+                var idx = Math.min(s, 4);
+                document.getElementById('sFill').style.width = pcts[idx];
+                document.getElementById('sFill').style.background = colors[idx];
+                document.getElementById('sLabel').textContent = labels[idx];
+                document.getElementById('sLabel').style.color = colors[idx];
+            });
+        }
+    </script>
+}

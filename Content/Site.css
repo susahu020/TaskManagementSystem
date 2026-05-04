@@ -1,0 +1,20 @@
+﻿/* ── TaskManager Global Overrides ─────────────────────────── */
+
+/* Keep content from hitting edges on non-layout pages */
+.body-content {
+    margin-top: 15px;
+    padding-left: 15px;
+    padding-right: 15px;
+}
+
+/* Fix truncated dl terms in horizontal description lists */
+.dl-horizontal dt {
+    white-space: normal;
+}
+
+/*
+  FIX: The original rule "max-width: 280px" on inputs/selects/textareas
+  was overriding Bootstrap's w-100 and causing all form fields to be
+  truncated inside filter bars and create/edit forms.
+  Removed — widths are now controlled by Bootstrap grid and component styles.
+*/
